@@ -31,10 +31,35 @@ function mixWithWhite(hex, amount) {
   return `rgb(${f(r)}, ${f(g)}, ${f(b)})`;
 }
 
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function relativeLuminance(rgb) {
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+
 // Couleur du rôle lisible sur les surfaces claires comme sombres.
 export function roleHeadingColor(role) {
   const base = ROLE_COLORS[role] || '#274f95';
-  return isDark() ? mixWithWhite(base, 0.42) : base;
+  if (isDark()) return mixWithWhite(base, 0.42);
+  const rgb = hexToRgb(base);
+  if (!rgb) return base;
+  const bgLum = relativeLuminance([238, 241, 246]);
+  const contrast = (c) => {
+    const L = relativeLuminance(c);
+    return (Math.max(L, bgLum) + 0.05) / (Math.min(L, bgLum) + 0.05);
+  };
+  if (contrast(rgb) >= 4.6) return base;
+  for (let t = 0.04; t <= 0.92; t += 0.04) {
+    const c = rgb.map((v) => Math.round(v * (1 - t)));
+    if (contrast(c) >= 4.6) return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+  }
+  return 'rgb(0, 0, 0)';
 }
 
 // ---------------------------------------------------------------------------

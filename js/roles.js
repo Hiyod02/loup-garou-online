@@ -156,7 +156,7 @@ export function points_short(value) {
 
 const CAMP_TEXT_LIGHT = {
   'Village': '#176e45', 'Loups-Garous': '#ad3030', 'Solitaire': '#6b45a3',
-  'Couple': '#c73f7a', 'Ambigus': '#9e610f',
+  'Couple': '#b3366f', 'Ambigus': '#9e610f',
 };
 const CAMP_TEXT_DARK = {
   'Village': '#6bd199', 'Loups-Garous': '#f28585', 'Solitaire': '#bd9ef5',
