@@ -32,9 +32,20 @@ function button(label, kind, onClick, cls = '') {
   return h('button', { class: `btn ${kind} ${cls}`.replace(/\s+/g, ' ').trim(), type: 'button', onclick: onClick }, label);
 }
 
+function readableTextOn(bg) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(bg || ''));
+  if (!m) return '#ffffff';
+  const rgb = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const L = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+  const white = 1.05 / (L + 0.05);
+  const dark = (L + 0.05) / (0.0052 + 0.05);
+  return dark > white ? '#0b0f16' : '#ffffff';
+}
+
 function coloredButton(label, bg, onClick) {
   return h('button', {
-    class: 'btn', type: 'button', style: { background: bg, color: '#fff' }, text: label, onclick: onClick,
+    class: 'btn', type: 'button', style: { background: bg, color: readableTextOn(bg) }, text: label, onclick: onClick,
   });
 }
 
