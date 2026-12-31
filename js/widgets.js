@@ -216,6 +216,7 @@ export function tableRow(cells, { head = false } = {}) {
       if (cell.bold) cls.push('bold');
       if (cell.muted) cls.push('muted');
       if (cell.accent) cls.push('accent-text');
+      if (cell.wrap) cls.push('wrap');
       const style = {};
       if (cell.width) { style.flex = `0 0 ${cell.width}px`; style.width = `${cell.width}px`; }
       return h('div', { class: cls.join(' '), style },

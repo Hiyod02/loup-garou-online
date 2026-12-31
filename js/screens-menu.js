@@ -346,7 +346,7 @@ function showGroupLeaderboard(app, group) {
       const points = Math.trunc(Number(row.points) || 0);
       box.appendChild(tableRow([
         { text: String(rank), width: 24, center: true, bold: rank <= 3, accent: rank <= 3, muted: rank > 3 },
-        { text: row.name, grow: true, bold: rank <= 3 },
+        { text: row.name, grow: true, bold: rank <= 3, wrap: true },
         { text: String(points), width: 52, num: true, bold: true },
         { text: `${wins} / ${games - wins}`, width: 62, center: true, muted: true },
       ]));
@@ -436,8 +436,8 @@ function breakdownTable(title, entries) {
     card.appendChild(h('p', { class: 'small muted', style: { padding: '8px 0' }, text: 'Aucune partie enregistrée pour ce filtre.' }));
   } else {
     card.appendChild(tableRow([
-      { text: 'Nom', grow: true }, { text: 'Parties', width: 50, num: true },
-      { text: 'Victoires', width: 62, num: true }, { text: 'Réussite', width: 60, num: true },
+      { text: 'Nom', grow: true }, { text: 'Parties', width: 54, num: true },
+      { text: 'Victoires', width: 66, num: true }, { text: 'Réussite', width: 62, num: true },
     ], { head: true }));
     card.appendChild(h('hr', { class: 'divider' }));
     entries.forEach((entry) => {
@@ -446,10 +446,10 @@ function breakdownTable(title, entries) {
       const rate = games ? `${Math.round((100 * wins) / games)} %` : '—';
       const display = CAMP_SYMBOLS[entry.label] ? camp_label(entry.label) : entry.label;
       card.appendChild(tableRow([
-        { text: display, grow: true, bold: true },
-        { text: String(games), width: 50, num: true, muted: true },
-        { text: String(wins), width: 62, num: true, muted: true },
-        { text: rate, width: 60, num: true, bold: true },
+        { text: display, grow: true, bold: true, wrap: true },
+        { text: String(games), width: 54, num: true, muted: true },
+        { text: String(wins), width: 66, num: true, muted: true },
+        { text: rate, width: 62, num: true, bold: true },
       ]));
     });
   }
@@ -475,12 +475,6 @@ export function renderStats(app) {
   if (!rows.length) {
     table.appendChild(h('p', { class: 'small muted', style: { padding: '8px 0' }, text: 'Aucune partie enregistrée pour le moment.' }));
   } else {
-    table.appendChild(tableRow([
-      { text: '#', width: 16, center: true }, { text: 'Joueur / rôle préféré', grow: true },
-      { text: 'Parties', width: 48, num: true }, { text: 'Points', width: 44, num: true },
-      { text: 'V/D', width: 40, center: true }, { text: 'Réussite', width: 58, num: true },
-    ], { head: true }));
-    table.appendChild(h('hr', { class: 'divider' }));
     rows.forEach((row, index) => {
       const rank = index + 1;
       const games = Math.trunc(Number(row.games) || 0);
@@ -490,17 +484,15 @@ export function renderStats(app) {
       let fav = '';
       try { fav = profiles.favorite_role(row.id, groupId); } catch (e) { fav = ''; }
       const accent = rank <= 3;
-      const nameNode = h('div', { class: 'col', style: { gap: '0', minWidth: '0' } },
-        h('span', { class: `bold${accent ? ' accent-text' : ''}`, style: { fontSize: '.88rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, text: row.name }),
-        h('span', { class: 'tiny muted', style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, text: 'Rôle préféré : ' + (fav || '—') }));
-      table.appendChild(tableRow([
-        { text: String(rank), width: 16, center: true, bold: accent, accent, muted: !accent },
-        { node: nameNode, grow: true },
-        { text: String(games), width: 48, num: true, muted: true },
-        { text: String(points), width: 44, num: true, bold: true },
-        { text: `${wins}/${games - wins}`, width: 40, center: true, muted: true },
-        { text: rate, width: 58, num: true, muted: true },
-      ]));
+      table.appendChild(h('div', { class: 'lb-row' },
+        h('span', { class: `lb-rank ${accent ? 'accent-text' : 'muted'}`, text: String(rank) }),
+        h('div', { class: 'lb-main' },
+          h('div', { class: 'lb-line' },
+            h('span', { class: `lb-name${accent ? ' accent-text' : ''}`, text: row.name }),
+            h('span', { class: 'lb-points', text: points_amount_text(points) })),
+          h('div', { class: 'lb-meta' },
+            h('span', { text: 'Rôle préféré : ' + (fav || '—') }),
+            h('span', { class: 'mono', text: `${games} part. · ${wins}/${games - wins} · ${rate}` })))));
     });
   }
   screen.appendChild(table);
@@ -586,16 +578,16 @@ function showPlayerDetails(app, person) {
     roleCard.appendChild(h('p', { class: 'small muted', style: { padding: '6px 0' }, text: 'Aucune partie jouée pour le moment.' }));
   } else {
     roleCard.appendChild(tableRow([
-      { text: 'Rôle', grow: true }, { text: 'Parties', width: 48, num: true },
-      { text: 'Victoires', width: 54, num: true }, { text: 'Taux', width: 52, num: true },
+      { text: 'Rôle', grow: true }, { text: 'Parties', width: 54, num: true },
+      { text: 'Victoires', width: 66, num: true }, { text: 'Taux', width: 56, num: true },
     ], { head: true }));
     roleCard.appendChild(h('hr', { class: 'divider' }));
     for (const entry of roleRows) {
       roleCard.appendChild(tableRow([
-        { text: entry.role || 'Inconnu', grow: true, bold: true },
-        { text: String(Math.trunc(Number(entry.games) || 0)), width: 48, num: true, muted: true },
-        { text: String(Math.trunc(Number(entry.wins) || 0)), width: 54, num: true, muted: true },
-        { text: `${shortNumber(entry.win_rate || 0)} %`, width: 52, num: true, bold: true },
+        { text: entry.role || 'Inconnu', grow: true, bold: true, wrap: true },
+        { text: String(Math.trunc(Number(entry.games) || 0)), width: 54, num: true, muted: true },
+        { text: String(Math.trunc(Number(entry.wins) || 0)), width: 66, num: true, muted: true },
+        { text: `${shortNumber(entry.win_rate || 0)} %`, width: 56, num: true, bold: true },
       ]));
     }
   }
@@ -614,8 +606,7 @@ function showPlayerDetails(app, person) {
 
   openModal({
     title: person.name,
-    body: h('div', { class: 'scroll-box', style: { maxHeight: '60vh' } },
-      h('div', { class: 'col', style: { gap: '10px' } }, grid, info, roleCard, histCard)),
+    body: h('div', { class: 'col', style: { gap: '10px' } }, grid, info, roleCard, histCard),
     actions: [{ label: 'Fermer', kind: 'neutral' }],
   });
 }
@@ -989,7 +980,7 @@ export function renderHistory(app) {
     for (const item of items) listBox.appendChild(historyMatchRow(app, item, groupNames));
   };
   searchInput.addEventListener('input', refill);
-  screen.appendChild(h('div', { class: 'row', style: { gap: '6px' } },
+  screen.appendChild(h('div', { class: 'btn-row' },
     searchInput,
     h('button', { class: 'btn soft sm narrow', type: 'button', text: 'Effacer', onclick: () => { searchInput.value = ''; refill(); searchInput.focus(); } })));
   screen.appendChild(infoLabel);
