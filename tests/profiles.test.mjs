@@ -195,7 +195,8 @@ const rec = profiles.group_records(gid);
 assert.equal(rec.games, 2);
 assert.deepEqual(rec.best_score, { player: 'David', points: 30, date: rec.best_score.date });
 assert.deepEqual(rec.longest_streak, { player: 'David', streak: 2 });
-assert.deepEqual(rec.best_role, { role: 'Villageois', games: 4, wins: 3 });
+// Chaque partie compte une seule fois par rôle : Villageois 2/2 (2 joueurs en A), Cupidon 2/2, Voyante 2/1.
+assert.deepEqual(rec.best_role, { role: 'Cupidon', games: 2, wins: 2 });
 assert.deepEqual(profiles.group_records('inconnu'), { games: 0, best_score: null, longest_streak: null, best_role: null });
 assert.deepEqual(profiles.group_records(''), { games: 0, best_score: null, longest_streak: null, best_role: null });
 
@@ -233,6 +234,15 @@ assert.deepEqual(campsAnge.roles, [
   { label: 'Loup-Garou', games: 1, wins: 0 },
   { label: 'Ange', games: 1, wins: 1 },
 ]);
+// Trois loups gagnants dans une même partie : le rôle compte une partie et une victoire.
+const gidLoups = profiles.create_group('Loups', [p2, p3, p5]);
+profiles.save_match(gidLoups, 'Loups-Garous', [
+  { id: p2, role: 'Loup-Garou', won: true, points: 3 },
+  { id: p3, role: 'Loup-Garou', won: true, points: 3 },
+  { id: p5, role: 'Loup-Garou', won: true, points: 3 },
+], { players: [], lovers: [], journal: [], deaths: [] });
+assert.deepEqual(profiles.group_records(gidLoups).best_role, { role: 'Loup-Garou', games: 1, wins: 1 });
+profiles.delete_group(gidLoups);
 assert.deepEqual(profiles.couple_stats(p4), { games: 1, wins: 1, losses: 0 });
 assert.deepEqual(profiles.couple_stats(p1), { games: 0, wins: 0, losses: 0 });
 

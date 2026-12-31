@@ -818,13 +818,20 @@ export function group_records(gid) {
     const [pid, streak] = entries[0];
     if (streak > 0) longest_streak = { player: names.get(pid), streak };
   }
+  // Chaque partie compte une seule fois par rôle, même avec plusieurs joueurs.
   const roles = new Map();
-  for (const row of rows) {
-    const role = row.role || 'Inconnu';
-    if (!roles.has(role)) roles.set(role, { role, games: 0, wins: 0 });
-    const entry = roles.get(role);
-    entry.games += 1;
-    entry.wins += row.won;
+  for (const matchRows of byMatch.values()) {
+    const seenRoles = new Map();
+    for (const row of matchRows) {
+      const role = row.role || 'Inconnu';
+      seenRoles.set(role, Boolean(seenRoles.get(role)) || Boolean(row.won));
+    }
+    for (const [role, won] of seenRoles) {
+      if (!roles.has(role)) roles.set(role, { role, games: 0, wins: 0 });
+      const entry = roles.get(role);
+      entry.games += 1;
+      if (won) entry.wins += 1;
+    }
   }
   const winnerRoles = [...roles.values()].filter((e) => e.wins > 0);
   let best_role = null;
