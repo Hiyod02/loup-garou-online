@@ -1,0 +1,39 @@
+name: Importer le site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bootstrap/trigger.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Télécharger l'archive du site
+        run: |
+          set -euo pipefail
+          PAGE="https://tmpfiles.org/wyezAidogPG1/loup-garou-online.tar.gz"
+          LINK=$(curl -fsSL -A "Mozilla/5.0" "$PAGE" | grep -oE 'https://tmpfiles\.org/dl/[^"]+loup-garou-online\.tar\.gz' | head -n 1)
+          test -n "$LINK"
+          curl -fsSL -A "Mozilla/5.0" -o "$RUNNER_TEMP/site.tar.gz" "$LINK"
+          tar -tzf "$RUNNER_TEMP/site.tar.gz" > /dev/null
+      - name: Extraire le site
+        run: |
+          set -euo pipefail
+          tar -xzf "$RUNNER_TEMP/site.tar.gz" -C .
+          rm -rf bootstrap
+      - name: Enregistrer le commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Importer la version web HTML/CSS/JavaScript de Loup-Garou Online"
+          git push origin main
