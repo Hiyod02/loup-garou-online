@@ -234,6 +234,7 @@ img { max-width: 100%; display: block; }
 html[data-theme="dark"] .btn.green, html[data-contrast="1"] .btn.green { color: #04170d; }
 .btn.red { background: var(--red); color: #fff; }
 .btn.danger { background: var(--red); color: #fff; }
+html[data-theme="dark"] .btn.red, html[data-theme="dark"] .btn.danger { color: #2b0a0a; }
 .btn.soft { background: var(--soft); color: var(--text); }
 .btn.neutral { background: var(--soft); color: var(--text); }
 .btn.outline { background: transparent; color: var(--text); border-color: var(--border); }
@@ -265,6 +266,7 @@ html[data-theme="dark"] .btn.green, html[data-contrast="1"] .btn.green { color: 
 .choice.selected { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .choice.selected.green { background: var(--green); border-color: var(--green); color: #fff; }
 .choice.selected.red { background: var(--red); border-color: var(--red); color: #fff; }
+html[data-theme="dark"] .choice.selected.red { color: #2b0a0a; }
 .choice.selected.pink { background: #c73f7a; border-color: #c73f7a; color: #fff; }
 .choice:disabled { opacity: .42; cursor: not-allowed; }
 .choice .choice-mark { margin-left: auto; font-size: .85em; opacity: .85; }
