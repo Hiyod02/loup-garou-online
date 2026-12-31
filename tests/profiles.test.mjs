@@ -210,13 +210,29 @@ assert.deepEqual(glob.map((r) => [r.name, r.points]), [
 ]);
 
 const campsRoles = profiles.statistics_by_camp_and_role(gid);
+// Chaque partie compte une seule fois par camp et par rôle, même avec plusieurs joueurs.
 assert.deepEqual(campsRoles.camps, [
-  { label: 'Village', games: 6, wins: 4 },
+  { label: 'Village', games: 2, wins: 1 },
   { label: 'Loups-Garous', games: 2, wins: 0 },
-  { label: 'Couple', games: 2, wins: 2 },
+  { label: 'Couple', games: 1, wins: 1 },
 ]);
 assert.deepEqual(campsRoles.roles.map((r) => r.label), ['Villageois', 'Voyante', 'Cupidon', 'Loup-Garou']);
-assert.deepEqual(campsRoles.roles[0], { label: 'Villageois', games: 4, wins: 3 });
+assert.deepEqual(campsRoles.roles, [
+  { label: 'Villageois', games: 2, wins: 2 },
+  { label: 'Voyante', games: 2, wins: 1 },
+  { label: 'Cupidon', games: 2, wins: 2 },
+  { label: 'Loup-Garou', games: 2, wins: 0 },
+]);
+// Trois loups dans une même partie (perdue) : une seule partie, aucune victoire.
+const campsAnge = profiles.statistics_by_camp_and_role(gidAnge);
+assert.deepEqual(campsAnge.camps, [
+  { label: 'Loups-Garous', games: 1, wins: 0 },
+  { label: 'Solitaire', games: 1, wins: 1 },
+]);
+assert.deepEqual(campsAnge.roles, [
+  { label: 'Loup-Garou', games: 1, wins: 0 },
+  { label: 'Ange', games: 1, wins: 1 },
+]);
 assert.deepEqual(profiles.couple_stats(p4), { games: 1, wins: 1, losses: 0 });
 assert.deepEqual(profiles.couple_stats(p1), { games: 0, wins: 0, losses: 0 });
 

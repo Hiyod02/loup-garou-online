@@ -890,8 +890,8 @@ export function statistics_by_camp_and_role(group_id = null) {
   const db = _dbh();
   const matchById = new Map(db.matches.map((m) => [m.id, m]));
   const loversCache = new Map();
-  const camps = new Map();
-  const roles = new Map();
+  // Regroupe les joueurs par partie : chaque partie compte une fois par camp et par rôle.
+  const byMatch = new Map();
   for (const r of db.match_players) {
     const match = matchById.get(r.match_id);
     if (!match) continue;
@@ -901,15 +901,29 @@ export function statistics_by_camp_and_role(group_id = null) {
       const details = (match.details && typeof match.details === 'object') ? match.details : {};
       loversCache.set(mid, new Set((details.lovers || []).map((x) => String(x))));
     }
+    if (!byMatch.has(mid)) byMatch.set(mid, { camps: new Map(), roles: new Map() });
+    const seen = byMatch.get(mid);
     const is_lover = loversCache.get(mid).has(String(r.player_id));
     const role = r.role || 'Inconnu';
     const camp = _camp(role, is_lover);
-    for (const [bucket, key] of [[camps, camp], [roles, role]]) {
-      if (!bucket.has(key)) bucket.set(key, { label: key, games: 0, wins: 0 });
-      const entry = bucket.get(key);
-      entry.games += 1;
-      entry.wins += Math.trunc(Number(r.won) || 0);
+    const won = Math.trunc(Number(r.won) || 0) > 0;
+    for (const [bucket, key] of [[seen.camps, camp], [seen.roles, role]]) {
+      bucket.set(key, Boolean(bucket.get(key)) || won);
     }
+  }
+  const camps = new Map();
+  const roles = new Map();
+  const tally = (bucket, seen) => {
+    for (const [label, won] of seen) {
+      if (!bucket.has(label)) bucket.set(label, { label, games: 0, wins: 0 });
+      const entry = bucket.get(label);
+      entry.games += 1;
+      if (won) entry.wins += 1;
+    }
+  };
+  for (const seen of byMatch.values()) {
+    tally(camps, seen.camps);
+    tally(roles, seen.roles);
   }
   const finish = (bucket, order) => [...bucket.values()].sort((a, b) => {
     const ai = order.indexOf(a.label); const bi = order.indexOf(b.label);
